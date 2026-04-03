@@ -1,15 +1,17 @@
 {
   "name": "bookshelf",
-  "version": "1.0.0",
+  "version": "0.0.2",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
+    "typeCheck": "tsc --noEmit",
     "dev": "NODE_ENV=development nodemon",
     "format": "biome format --fix .",
     "lint": "biome lint --fix .",
-    "lint:fix": "biome lint --fix .",
     "check": "biome check --fix .",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "",
@@ -21,10 +23,15 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.10",
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "dotenv": "^17.4.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "nodemon": "^3.1.14",
+    "ts-node": "^10.9.2",
     "typescript": "^6.0.2"
   }
 }
