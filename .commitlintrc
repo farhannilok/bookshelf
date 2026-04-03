@@ -1,0 +1,8 @@
+{
+ "extends": ["@commitlint/config-conventional"],
+ "rules": {
+    "type-enum": [2, always, ["build", "chore", "ci", "docs", "feat", "fix", "test", "refactor", "release", "style", "wip", "hotfix", "revert"]],
+    "scope-enum": [2, always, ["deps", "middlewares", "provider", "config", "core", "modules", "utils", "admin", "web"]],
+    "subject-case": [1, always, ["start-case", "lower-case", "sentence-case", "camel-case", "pascal-case"]]
+  }
+}
