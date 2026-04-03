@@ -3,7 +3,9 @@ node_modules
 *.development
 *.local
 
-# bin or build directory
+# bin, build etc directory
+bin
 build
 .cache
 .temp
+dist
