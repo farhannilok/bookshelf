@@ -1,2 +1,5 @@
 #!/usr/bin/env sh
 lint-staged
+echo "📝 Type checking..."
+pnpm run typeCheck
+echo "✅ All checks passed!"

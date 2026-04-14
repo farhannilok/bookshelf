@@ -15,7 +15,7 @@
     // "lib": ["esnext"],
     // "types": ["node"],
     // and npm install -D @types/node
-    //
+
     "paths": {
       "@/*": ["./src/*"],
     },
@@ -47,12 +47,6 @@
     "moduleDetection": "force",
     "skipLibCheck": true,
     "esModuleInterop": true,
-  },
-  "ts-node": {
-    "require": ["tsconfig-paths/register"],
-    "compilerOptions": {
-      "module": "ESNext",
-    },
   },
 
   "exclude": ["node_modules", "build", "dist"],
