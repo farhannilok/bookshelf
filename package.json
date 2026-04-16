@@ -1,6 +1,6 @@
 {
   "name": "bookshelf",
-  "version": "0.0.2",
+  "version": "0.1.2",
   "description": "",
   "main": "index.js",
   "type": "module",
@@ -15,7 +15,16 @@
     "prepare": "husky"
   },
   "keywords": [],
-  "author": "Farhan Hasan Nilok",
+  "contributors": [
+    {
+      "name": "Farhan Hasan Nilok",
+      "email": "nilok774@gmail.com"
+    },
+    {
+      "name": "Johir Haq",
+      "email": "jhr.haq@gmail.com"
+    }
+  ],
   "license": "ISC",
   "packageManager": "pnpm@10.28.2",
   "dependencies": {
