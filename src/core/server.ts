@@ -2,7 +2,7 @@ import express, { type Request, type Response } from 'express';
 import { config } from '@/config';
 import { createAccessToken } from '@/middlewares/auth.middleware';
 import router from '@/routes/paid.books.route';
-import { RegisterSchema } from '@/schema/register.schema';
+import { RegisterSchema, type RegisterType } from '@/schema/register.schema';
 
 const app = express();
 const port = config.APP.PORT;
@@ -13,11 +13,11 @@ app.get('/', (_req: Request, res: Response) => {
 });
 
 app.post('/register', (req: Request, res: Response) => {
-	const result = RegisterSchema.safeparse(req.body);
+	const result = RegisterSchema.safeParse(req.body);
 
-	if (!result.success) res.status(401).json({ error: result.error });
+	if (!result.success) res.status(401).json({ error: result.error.flatten });
 
-	const { email, username, password } = result.data;
+	const { email, username, password } = result.data as RegisterType;
 
 	if (!email || !username || !password) res.status(400).json({ message: 'Wrong Credentials' });
 
