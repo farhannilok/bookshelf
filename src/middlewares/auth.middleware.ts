@@ -36,7 +36,6 @@ export function verifyToken(req: Request, res: Response, next: NextFunction) {
 		(req as ExtendedReqest).user = decodedToken;
 		next();
 	} catch (err) {
-		console.log(err);
 		if (err instanceof jwt.TokenExpiredError) {
 			res.status(401).json({ message: 'Token expired' });
 		}
