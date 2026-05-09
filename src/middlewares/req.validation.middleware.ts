@@ -1,25 +1,44 @@
-import type { NextFunction, Request, Response } from 'express';
-import type { ZodType } from 'zod';
+import { z } from 'zod';
+import type { Request, Response, NextFunction } from 'express';
 
-export default function validateRequest(
-	schema: ZodType,
-	target: 'params' | 'query' | 'body' = 'body',
+type RequestTarget = 'body' | 'query' | 'params';
+
+export class AppError extends Error {
+	constructor(
+		public statusCode: number,
+		message: string,
+		public details?: unknown,
+	) {
+		super(message);
+
+		Object.setPrototypeOf(this, AppError.prototype);
+	}
+}
+
+export class ValidationError extends AppError {
+	constructor(message: string, details?: unknown) {
+		super(400, message, details);
+
+		Object.setPrototypeOf(this, ValidationError.prototype);
+	}
+}
+
+export function validate<T extends z.ZodType>(
+	schema: T,
+	target: RequestTarget,
 ) {
-	return function validation(req: Request, res: Response, next: NextFunction) {
-		const result = schema.safeParse(req[target]);
+	return async (req: Request, _res: Response, next: NextFunction) => {
+		const result = await schema.safeParseAsync(req[target]);
+
 		if (!result.success) {
-			res.status(400).json({
-				errors: result.error.issues.map((iss) => ({
-					field: iss.path.join(''),
-					message: iss.message,
-				})),
-			});
+			throw new ValidationError(
+				`Invalid ${target}`,
+				z.treeifyError(result.error),
+			);
 		}
 
-		// created a valid property to the req object to avoid 'no such property called valid' error
-		if (!req.valid) req.valid = {};
-		// attached the validated data into the 'valid' property respective field (e.g params, query, body) in the request
-		req.valid[target] = result.data;
+		req[target] = result.data;
+
 		next();
 	};
 }
