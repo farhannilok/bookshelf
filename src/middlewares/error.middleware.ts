@@ -1,17 +1,44 @@
 import type { NextFunction, Request, Response } from 'express';
+import { ZodError } from 'zod';
 import { HttpException } from '@/exceptions/http.exception';
 
 export function errorMiddleware(
-	err: HttpException | Error,
+	err: HttpException | ZodError | Error,
 	_req: Request,
 	res: Response,
 	next: NextFunction,
 ) {
+	// for HttpException provided status code ranging from 4xx-5xx
+	// for ZodError 400 Bad Request
+	// Default 500
+	const statusCode =
+		err instanceof HttpException
+			? err.status
+			: err instanceof ZodError
+				? 400
+				: 500;
+	const message = err.message ?? 'Something Went Wrong';
+
+	// Delegate to express default error handler if error encounterd during sending response to client
 	if (res.headersSent) {
 		next(err);
 	}
-	const statusCode = err instanceof HttpException ? err.status : 500;
-	const message = err.message ?? 'Something Went Wrong';
 
-	res.status(statusCode).json({ message, status: 'error' });
+	// Customized Zod validation errors ensure a uniform API error structure
+	if (err instanceof ZodError) {
+		const errors = err.issues.map((iss) => ({
+			field: iss.path.join(''),
+			message: iss.message,
+		}));
+		res.status(statusCode).json({
+			message: 'Error Encountered',
+			errors,
+			state: 'error',
+			status: statusCode,
+		});
+	}
+
+	res
+		.status(statusCode)
+		.json({ message, state: 'error', status: statusCode, errors: [] });
 }
