@@ -30,8 +30,9 @@ export function errorMiddleware(
 			field: iss.path.join(''),
 			message: iss.message,
 		}));
+
 		res.status(statusCode).json({
-			message: 'Error Encountered',
+			message: 'Validation Failed: Incorrect Input',
 			errors,
 			state: 'error',
 			status: statusCode,
