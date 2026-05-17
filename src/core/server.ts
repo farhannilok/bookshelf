@@ -1,11 +1,13 @@
 import express, { type Request, type Response } from 'express';
 import { config } from '@/config';
+import { errorMiddleware } from '@/middlewares/error.middleware';
 import validateRequest from '@/middlewares/req.validation.middleware';
 import { UserSchema, type UserType } from '@/schemas/user';
-import { errorMiddleware } from '@/middlewares/error.middleware';
 
 const app = express();
 const port = config.APP.PORT;
+
+// middleware for receving json from client
 app.use(express.json());
 
 app.get('/', (_req: Request, res: Response) => {
