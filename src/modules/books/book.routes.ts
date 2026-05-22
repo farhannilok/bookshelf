@@ -5,7 +5,7 @@ import {
 	getAllBooks,
 	updateBook,
 } from '@/modules/books/book.controller';
-import { BookSchema } from '@/modules/books/book.validator';
+import { BookSchema, UpdateBookSchema } from '@/modules/books/book.validator';
 
 const bookRouter: Router = express.Router({ mergeParams: true });
 
@@ -20,7 +20,7 @@ bookRouter.post(
 bookRouter.patch(
 	'/edit/:id',
 	validateRequest(BookSchema.pick({ id: true }), 'params'),
-	validateRequest(BookSchema.omit({ id: true })),
+	validateRequest(UpdateBookSchema),
 	updateBook,
 );
 

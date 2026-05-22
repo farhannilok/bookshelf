@@ -1,4 +1,4 @@
-import type { BookType } from '@/modules/books/book.validator';
+import type { BookType, UpdateBookType } from '@/modules/books/book.validator';
 import { Books } from '@/public/data';
 
 class BookService {
@@ -28,7 +28,7 @@ class BookService {
 		return Books.list.find((b) => b.id === id);
 	}
 
-	updateBook(id: number, payload: Omit<BookType, 'id'>): { success: boolean } {
+	updateBook(id: number, payload: UpdateBookType): { success: boolean } {
 		const foundBook = this.findBookById(id);
 		if (!foundBook) return { success: false };
 

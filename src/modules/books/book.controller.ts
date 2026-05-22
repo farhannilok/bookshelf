@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { HttpException } from '@/exceptions/http.exception';
 import service from '@/modules/books/book.service';
-import type { BookType } from '@/modules/books/book.validator';
+import type { BookType, UpdateBookType } from '@/modules/books/book.validator';
 import { Books } from '@/public/data';
 
 export function getAllBooks(_req: Request, res: Response, _next: NextFunction) {
@@ -22,18 +22,11 @@ export function addBook(req: Request, res: Response) {
 
 export function updateBook(req: Request, res: Response) {
 	const { id } = req.valid?.params as Pick<BookType, 'id'>;
-	const payload = req.valid?.body as Omit<BookType, 'id'>;
+	const payload = req.valid?.body as UpdateBookType;
 
-	if (!id) throw new HttpException(400, 'No such record available');
-	if (!payload) throw new HttpException(400, 'Invalid payload');
-
-	const isSuccessfull = service.updateBook(
-		Number.parseInt(id.toString(), 10),
-		payload,
-	);
-
-	if (!isSuccessfull)
-		throw new HttpException(400, 'Failed to update book record');
+	const result = service.updateBook(id, payload);
+	if (!result.success)
+		throw new HttpException(400, 'No such book record found to update');
 
 	return res.status(200).json({ message: 'Successfully updated book record' });
 }
