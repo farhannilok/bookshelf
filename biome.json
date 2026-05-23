@@ -7,7 +7,14 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["src/**/*.ts", "test/**/*.ts", "!**/*.min.js", "!bin"]
+		"includes": [
+			"src/**/*.ts",
+			"test/**/*.ts",
+			"!**/*.min.js",
+			"!bin",
+			"!**/dist",
+			"!**/node_modules"
+		]
 	},
 	"formatter": {
 		"enabled": true,
@@ -30,6 +37,13 @@
 			"source": {
 				"organizeImports": "on"
 			}
+		}
+	},
+	"json": {
+		"formatter": {
+			"enabled": true,
+			"trailingCommas": "none",
+			"bracketSpacing": true
 		}
 	}
 }

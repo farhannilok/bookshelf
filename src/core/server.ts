@@ -2,6 +2,7 @@ import express, { type Request, type Response } from 'express';
 import { config } from '@/config';
 import { errorMiddleware } from '@/middlewares/error.middleware';
 import validateRequest from '@/middlewares/req.validation.middleware';
+import bookRouter from '@/modules/books/book.routes';
 import { UserSchema, type UserType } from '@/schemas/user';
 
 const app = express();
@@ -26,6 +27,8 @@ app.post(
 app.get('/health', (_req: Request, res: Response) => {
 	res.send({ status: 'ok' });
 });
+
+app.use('/books', bookRouter);
 
 // added error handling middleware at the very last to catch error
 app.use(errorMiddleware);
