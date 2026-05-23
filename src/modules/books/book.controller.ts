@@ -30,3 +30,14 @@ export function updateBook(req: Request, res: Response) {
 
 	return res.status(200).json({ message: 'Successfully updated book record' });
 }
+
+export function deleteBook(req: Request, res: Response) {
+	const { id } = req.valid?.params as Pick<BookType, 'id'>;
+	const result = service.deleteBook(id);
+	if (!result.success)
+		throw new HttpException(
+			400,
+			'Unable to delete the book record. Please try again',
+		);
+	return res.status(200).json({ message: 'Successfully deleted book record' });
+}

@@ -42,6 +42,13 @@ class BookService {
 		Books.list = [data, ...Books.list.filter((b) => b.id !== id)];
 		return { success: true };
 	}
+
+	deleteBook(id: number): { success: boolean } {
+		const foundBook = this.findBookById(id);
+		if (!foundBook) return { success: false };
+		Books.list = Books.list.filter((b) => b.id !== id);
+		return { success: true };
+	}
 }
 
 export default BookService.getInstance();

@@ -2,6 +2,7 @@ import express, { type Router } from 'express';
 import validateRequest from '@/middlewares/req.validation.middleware';
 import {
 	addBook,
+	deleteBook,
 	getAllBooks,
 	updateBook,
 } from '@/modules/books/book.controller';
@@ -22,6 +23,12 @@ bookRouter.patch(
 	validateRequest(BookSchema.pick({ id: true }), 'params'),
 	validateRequest(UpdateBookSchema),
 	updateBook,
+);
+
+bookRouter.delete(
+	'/delete/:id',
+	validateRequest(BookSchema.pick({ id: true }), 'params'),
+	deleteBook,
 );
 
 export default bookRouter;
