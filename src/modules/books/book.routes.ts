@@ -12,21 +12,17 @@ const bookRouter: Router = express.Router({ mergeParams: true });
 
 bookRouter.get('/', getAllBooks);
 
-bookRouter.post(
-	'/add',
-	validateRequest(BookSchema.omit({ id: true })),
-	addBook,
-);
+bookRouter.post('/', validateRequest(BookSchema.omit({ id: true })), addBook);
 
 bookRouter.patch(
-	'/edit/:id',
+	'/:id',
 	validateRequest(BookSchema.pick({ id: true }), 'params'),
 	validateRequest(UpdateBookSchema),
 	updateBook,
 );
 
 bookRouter.delete(
-	'/delete/:id',
+	'/:id',
 	validateRequest(BookSchema.pick({ id: true }), 'params'),
 	deleteBook,
 );
