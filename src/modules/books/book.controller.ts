@@ -7,7 +7,7 @@ import { Books } from '@/public/data';
 
 export function getAllBooks(_req: Request, res: Response, _next: NextFunction) {
 	if (!Books || Books.list.length === 0)
-		throw new HttpException(400, BOOK_RESPONSE.NOT_FOUND);
+		throw new HttpException(404, BOOK_RESPONSE.NOT_FOUND);
 	return res.status(200).json(Books);
 }
 
@@ -26,7 +26,7 @@ export function updateBook(req: Request, res: Response) {
 	const payload = req.valid?.body as UpdateBookType;
 
 	const result = service.updateBook(id, payload);
-	if (!result.success) throw new HttpException(400, BOOK_RESPONSE.NOT_FOUND);
+	if (!result.success) throw new HttpException(404, BOOK_RESPONSE.NOT_FOUND);
 
 	return res.status(200).json({ message: BOOK_RESPONSE.UPDATE_SUCCESSFUL });
 }
