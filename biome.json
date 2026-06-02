@@ -24,19 +24,55 @@
 		"enabled": true,
 		"rules": {
 			"recommended": true,
+			"correctness": {
+				"noConstantCondition": "error",
+				"noConstructorReturn": "error",
+				"noEmptyPattern": "error",
+				"noInvalidConstructorSuper": "error",
+				"noSetterReturn": "error",
+				"noStringCaseMismatch": "error",
+				"noUnreachable": "error",
+				"noUnreachableSuper": "error",
+				"noUnusedVariables": "warn",
+				"useIsNan": "error"
+			},
+			"complexity": {
+				"noExtraBooleanCast": "warn",
+				"noFlatMapIdentity": "warn",
+				"noThisInStatic": "warn",
+				"noUselessConstructor": "warn",
+				"useFlatMap": "warn",
+				"useOptionalChain": "warn",
+				"useDateNow": "warn"
+			},
 			"suspicious": {
-				"noDebugger": "error"
+				"noDebugger": "error",
+				"noAssignInExpressions": "error",
+				"noDuplicateClassMembers": "error",
+				"noDuplicateElseIf": "error",
+				"noExplicitAny": "warn",
+				"noImplicitAnyLet": "error",
+				"noUnassignedVariables": "warn",
+				"useAwait": "warn",
+				"useGetterReturn": "error",
+				"useIsArray": "warn"
 			},
 			"style": {
 				"useArrayLiterals": "warn",
 				"useConst": "on",
-				"useImportType": "on"
+				"useImportType": "on",
+				"useNamingConvention": "on",
+				"useNodejsImportProtocol": "warn",
+				"useNumberNamespace": "warn",
+				"useShorthandFunctionType": "warn",
+				"useTemplate": "warn"
 			}
 		}
 	},
 	"javascript": {
 		"formatter": {
-			"quoteStyle": "single"
+			"quoteStyle": "single",
+			"semicolons": "always"
 		}
 	},
 	"assist": {
