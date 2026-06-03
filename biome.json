@@ -43,7 +43,9 @@
 				"noUselessConstructor": "warn",
 				"useFlatMap": "warn",
 				"useOptionalChain": "warn",
-				"useDateNow": "warn"
+				"useDateNow": "warn",
+				"noArguments": "error",
+				"noBannedTypes": "warn"
 			},
 			"suspicious": {
 				"noDebugger": "error",
