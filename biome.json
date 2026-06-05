@@ -41,6 +41,8 @@
 				"noFlatMapIdentity": "warn",
 				"noThisInStatic": "warn",
 				"noUselessConstructor": "warn",
+				"noEmptyTypeParameters": "warn",
+				"noUselessSwitchCase": "warn",
 				"useFlatMap": "warn",
 				"useOptionalChain": "warn",
 				"useDateNow": "warn",
