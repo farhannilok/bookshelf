@@ -5,7 +5,7 @@ type AsyncHandlerCallbackFunction = (
 	req: Request,
 	res: Response,
 	next: NextFunction,
-) => void;
+) => Promise<void>;
 
 export function asyncErrorHandler(fn: AsyncHandlerCallbackFunction) {
 	return function callback(req: Request, res: Response, next: NextFunction) {
