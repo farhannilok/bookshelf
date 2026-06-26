@@ -14,6 +14,7 @@ abstract class BaseRepository<T extends QueryResultRow> {
 	// returns all list as an array of object
 	async findAll(params?: unknown[]): Promise<T[]> {
 		const data = await this.query(`SELECT * FROM ${this.tableName}`, params);
+		console.log(data);
 		return data.rows;
 	}
 

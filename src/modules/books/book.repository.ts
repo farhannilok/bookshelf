@@ -1,5 +1,5 @@
 import BaseRepository from '@/repository/base.repository';
-import type { Books } from './book.validator';
+import type { Books, EditBook } from './book.validator';
 
 class BookRepository extends BaseRepository<Books> {
 	protected override tableName = 'books';
@@ -19,7 +19,7 @@ class BookRepository extends BaseRepository<Books> {
 		return super.findAll();
 	}
 
-	async findOne(id: string) {
+	override async findById(id: string) {
 		return super.findById(id);
 	}
 	// adding a book record to books table
@@ -35,12 +35,40 @@ class BookRepository extends BaseRepository<Books> {
 		return data.rows[0] ?? null;
 	}
 
+	async update(id: string, payload: EditBook) {
+		const { title, author, genre, summery } = payload;
+		const data = super.query(
+			`
+      UPDATE ${this.tableName} SET
+      title = $1,
+      author = $2,
+      genre = $3,
+      summery = $4,
+      updatedAt = NOW()
+      WHERE id = $5
+      RETURNING *
+      `,
+			[title, author, genre, summery, id],
+		);
+		return (await data).rows[0];
+	}
+
 	async findByTitle(title: string): Promise<Books | null> {
 		const data = await super.query(
 			`SELECT * FROM ${this.tableName} WHERE title = $1`,
 			[title],
 		);
 		return data.rows[0] ?? null;
+	}
+
+	async delete(id: string) {
+		return super.query(
+			`
+      DELETE FROM ${this.tableName}
+      WHERE id = $1
+      `,
+			[id],
+		);
 	}
 }
 

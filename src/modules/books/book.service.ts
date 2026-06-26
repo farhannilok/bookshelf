@@ -1,8 +1,11 @@
-import type { BookType, UpdateBookType } from '@/modules/books/book.validator';
-import { Books } from '@/public/data';
+import type { Books, EditBook } from '@/modules/books/book.validator';
+import BookRepository from './book.repository';
+import { HttpException } from '@/exceptions/http.exception';
+import BOOK_RESPONSE from '@/constants/response/book/book.response';
 
 class BookService {
 	private static instance: BookService;
+	private repository = BookRepository.getInstance();
 
 	static getInstance() {
 		if (!BookService.instance) {
@@ -11,42 +14,45 @@ class BookService {
 		return BookService.instance;
 	}
 
-	findBookByTitle(title: string): BookType | undefined {
-		return Books.list.find((b) => b.title === title);
+	async getAllBooks() {
+		const books = await this.repository.findAll();
+		if (!books || books.length === 0)
+			throw new HttpException(404, BOOK_RESPONSE.NOT_FOUND);
+		return books;
 	}
 
-	addBook(payload: Omit<BookType, 'id'>): { success: boolean } {
-		const isBookExist = this.findBookByTitle(payload.title);
-		if (isBookExist) return { success: false };
-		const book = { id: Date.now(), ...payload };
+	async addBook(payload: Omit<Books, 'id' | 'createdAt' | 'updatedAt'>) {
+		// const isBookExist = this.findBookByTitle(payload.title);
+		// if (isBookExist) return { success: false };
+		// const book = { id: Date.now(), ...payload };
 
-		Books.list.push(book);
-		return { success: true };
+		// Books.list.push(book);
+		// return { success: true };
+		const book = await this.repository.findByTitle(payload.title);
+		if (book && book.title.toLowerCase() === payload.title.toLowerCase()) {
+			throw new HttpException(409, BOOK_RESPONSE.ALREADY_EXIST);
+		}
+		return this.repository.create(payload);
 	}
 
-	findBookById(id: number) {
-		return Books.list.find((b) => b.id === id);
-	}
+	async updateBook(id: string, payload: EditBook) {
+		const foundBook = await this.repository.findById(id);
+		if (!foundBook) throw new HttpException(404, BOOK_RESPONSE.NOT_FOUND);
 
-	updateBook(id: number, payload: UpdateBookType): { success: boolean } {
-		const foundBook = this.findBookById(id);
-		if (!foundBook) return { success: false };
-
-		const data: BookType = {
+		const data = {
 			...foundBook,
-			title: payload.title || foundBook.title,
-			author: payload.author || foundBook.author,
-			genre: payload.genre || foundBook.genre,
+			...payload,
 		};
-		// filter and replace with new data
-		Books.list = [data, ...Books.list.filter((b) => b.id !== id)];
-		return { success: true };
+
+		// update the book data
+		return this.repository.update(id, data);
 	}
 
-	deleteBook(id: number): { success: boolean } {
-		const foundBook = this.findBookById(id);
-		if (!foundBook) return { success: false };
-		Books.list = Books.list.filter((b) => b.id !== id);
+	async deleteBook(id: string) {
+		const foundBook = await this.repository.findById(id);
+		console.log('foundBook', foundBook);
+		if (!foundBook) throw new HttpException(400, BOOK_RESPONSE.NOT_FOUND);
+		await this.repository.delete(id);
 		return { success: true };
 	}
 }
