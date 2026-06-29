@@ -1,5 +1,7 @@
 import BaseRepository from '@/repository/base.repository';
 import type { Books, EditBook } from './book.validator';
+import { DatabaseError } from 'pg';
+import DbException from '@/exceptions/db.exception';
 
 class BookRepository extends BaseRepository<Books> {
 	protected override tableName = 'books';
@@ -26,13 +28,28 @@ class BookRepository extends BaseRepository<Books> {
 	async create(
 		payload: Omit<Books, 'id' | 'createdAt' | 'updatedAt'>,
 	): Promise<Books | null> {
-		const { title, author, genre, summery } = payload;
-		const data = await super.query(
-			`INSERT INTO ${this.tableName}
-      (title, author, genre, summery) VALUES ($1, $2, $3, $4) RETURNING *`,
-			[title, author, genre, summery],
-		);
-		return data.rows[0] ?? null;
+		try {
+			const { title, author, genre, summery } = payload;
+			const data = await super.query(
+				`INSERT INTO ${this.tableName}
+          (title, author, genre, summery) VALUES ($1, $2, $3, $4) RETURNING *`,
+				[title, author, genre, summery],
+			);
+			return data.rows[0] ?? null;
+		} catch (err) {
+			if (err instanceof DatabaseError) {
+				throw new DbException(
+					'Books table not found',
+					err.severity,
+					err.code,
+					err.length,
+					err.name,
+					'books',
+					'write',
+				);
+			}
+		}
+		return null;
 	}
 
 	async update(id: string, payload: EditBook) {
