@@ -2,9 +2,11 @@ import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { HttpException } from '@/exceptions/http.exception';
 
+import DbException from '@/exceptions/db.exception';
+
 export function errorMiddleware(
-	err: HttpException | ZodError | Error,
-	_req: Request,
+	err: HttpException | ZodError | Error | DbException,
+	req: Request,
 	res: Response,
 	next: NextFunction,
 ) {
@@ -24,6 +26,18 @@ export function errorMiddleware(
 		next(err);
 	}
 
+	// Standardizes database exception responses for the frontend.
+	if (err instanceof DbException) {
+		res.status(statusCode).json({
+			message: err.message,
+			state: err.severity,
+			status: err.code,
+			scope: 'DB',
+			table: err.table,
+			operation: err.operation,
+			method: req.method,
+		});
+	}
 	// Customized Zod validation errors ensure a uniform API error structure
 	if (err instanceof ZodError) {
 		const errors = err.issues.map((iss) => ({
@@ -36,10 +50,17 @@ export function errorMiddleware(
 			errors,
 			state: 'error',
 			status: statusCode,
+			scope: 'SERVER',
+			method: req.method,
 		});
 	}
 
-	res
-		.status(statusCode)
-		.json({ message, state: 'error', status: statusCode, errors: [] });
+	res.status(statusCode).json({
+		message,
+		state: 'error',
+		status: statusCode,
+		errors: [],
+		scope: 'SERVER',
+		method: req.method,
+	});
 }
