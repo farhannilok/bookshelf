@@ -29,11 +29,11 @@ class BookRepository extends BaseRepository<Book> {
 		payload: Omit<Book, 'id' | 'createdAt' | 'updatedAt'>,
 	): Promise<Book | null> {
 		try {
-			const { title, author, genre, summery } = payload;
+			const { title, author, genre, summary } = payload;
 			const data = await super.query(
 				`INSERT INTO ${this.tableName}
-          (title, author, genre, summery) VALUES ($1, $2, $3, $4) RETURNING *`,
-				[title, author, genre, summery],
+          (title, author, genre, summary) VALUES ($1, $2, $3, $4) RETURNING *`,
+				[title, author, genre, summary],
 			);
 			return data.rows[0] ?? null;
 		} catch (err) {
@@ -53,19 +53,19 @@ class BookRepository extends BaseRepository<Book> {
 	}
 
 	async update(id: string, payload: UpdateBookInput) {
-		const { title, author, genre, summery } = payload;
+		const { title, author, genre, summary } = payload;
 		const data = super.query(
 			`
       UPDATE ${this.tableName} SET
       title = $1,
       author = $2,
       genre = $3,
-      summery = $4,
+      summary = $4,
       updatedAt = NOW()
       WHERE id = $5
       RETURNING *
       `,
-			[title, author, genre, summery, id],
+			[title, author, genre, summary, id],
 		);
 		return (await data).rows[0];
 	}

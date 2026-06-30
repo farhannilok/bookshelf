@@ -5,7 +5,7 @@ export const BookSchema = z.object({
 	title: z.string().min(2, 'Title required'),
 	author: z.string().min(2, 'Author name is required'),
 	genre: z.string().optional(),
-	summery: z.string().optional(),
+	summary: z.string().optional(),
 	createdAt: z.iso.datetime().optional(),
 	updatedAt: z.iso.datetime().optional(),
 });
