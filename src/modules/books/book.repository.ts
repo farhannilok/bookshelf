@@ -1,9 +1,9 @@
 import BaseRepository from '@/repository/base.repository';
-import type { Books, EditBook } from './book.validator';
+import type { Book, UpdateBookInput } from './book.validator';
 import { DatabaseError } from 'pg';
 import DbException from '@/exceptions/db.exception';
 
-class BookRepository extends BaseRepository<Books> {
+class BookRepository extends BaseRepository<Book> {
 	protected override tableName = 'books';
 	private static instance: BookRepository;
 	constructor() {
@@ -26,8 +26,8 @@ class BookRepository extends BaseRepository<Books> {
 	}
 	// adding a book record to books table
 	async create(
-		payload: Omit<Books, 'id' | 'createdAt' | 'updatedAt'>,
-	): Promise<Books | null> {
+		payload: Omit<Book, 'id' | 'createdAt' | 'updatedAt'>,
+	): Promise<Book | null> {
 		try {
 			const { title, author, genre, summery } = payload;
 			const data = await super.query(
@@ -39,12 +39,12 @@ class BookRepository extends BaseRepository<Books> {
 		} catch (err) {
 			if (err instanceof DatabaseError) {
 				throw new DbException(
-					'Books table not found',
+					`${this.tableName} table not found`,
 					err.severity,
 					err.code,
 					err.length,
 					err.name,
-					'books',
+					this.tableName,
 					'write',
 				);
 			}
@@ -52,7 +52,7 @@ class BookRepository extends BaseRepository<Books> {
 		return null;
 	}
 
-	async update(id: string, payload: EditBook) {
+	async update(id: string, payload: UpdateBookInput) {
 		const { title, author, genre, summery } = payload;
 		const data = super.query(
 			`
@@ -70,12 +70,27 @@ class BookRepository extends BaseRepository<Books> {
 		return (await data).rows[0];
 	}
 
-	async findByTitle(title: string): Promise<Books | null> {
-		const data = await super.query(
-			`SELECT * FROM ${this.tableName} WHERE title = $1`,
-			[title],
-		);
-		return data.rows[0] ?? null;
+	async findByTitle(title: string): Promise<Book | null> {
+		try {
+			const data = await super.query(
+				`SELECT * FROM ${this.tableName} WHERE title = $1`,
+				[title],
+			);
+			return data.rows[0] ?? null;
+		} catch (err) {
+			if (err instanceof DatabaseError) {
+				throw new DbException(
+					`${this.tableName} table not found`,
+					err.severity,
+					err.code,
+					err.length,
+					err.name,
+					this.tableName,
+					'write',
+				);
+			}
+		}
+		return null;
 	}
 
 	async delete(id: string) {

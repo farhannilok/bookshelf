@@ -1,4 +1,4 @@
-import type { Books, EditBook } from '@/modules/books/book.validator';
+import type { Book, UpdateBookInput } from '@/modules/books/book.validator';
 import BookRepository from './book.repository';
 import { HttpException } from '@/exceptions/http.exception';
 import BOOK_RESPONSE from '@/constants/response/book/book.response';
@@ -21,13 +21,7 @@ class BookService {
 		return books;
 	}
 
-	async addBook(payload: Omit<Books, 'id' | 'createdAt' | 'updatedAt'>) {
-		// const isBookExist = this.findBookByTitle(payload.title);
-		// if (isBookExist) return { success: false };
-		// const book = { id: Date.now(), ...payload };
-
-		// Books.list.push(book);
-		// return { success: true };
+	async addBook(payload: Omit<Book, 'id' | 'createdAt' | 'updatedAt'>) {
 		const book = await this.repository.findByTitle(payload.title);
 		if (book && book.title.toLowerCase() === payload.title.toLowerCase()) {
 			throw new HttpException(409, BOOK_RESPONSE.ALREADY_EXIST);
@@ -35,7 +29,7 @@ class BookService {
 		return this.repository.create(payload);
 	}
 
-	async updateBook(id: string, payload: EditBook) {
+	async updateBook(id: string, payload: UpdateBookInput) {
 		const foundBook = await this.repository.findById(id);
 		if (!foundBook) throw new HttpException(404, BOOK_RESPONSE.NOT_FOUND);
 
@@ -50,7 +44,6 @@ class BookService {
 
 	async deleteBook(id: string) {
 		const foundBook = await this.repository.findById(id);
-		console.log('foundBook', foundBook);
 		if (!foundBook) throw new HttpException(400, BOOK_RESPONSE.NOT_FOUND);
 		await this.repository.delete(id);
 		return { success: true };
