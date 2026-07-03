@@ -70,7 +70,7 @@ class BookRepository extends BaseRepository<Book> {
       title,
       author,
       genre,
-      created_at as "createdAt",
+      created_at AS "createdAt",
       updated_at AS "updatedAt",
       summary
       `,
