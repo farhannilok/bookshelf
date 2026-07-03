@@ -32,7 +32,10 @@ class BookRepository extends BaseRepository<Book> {
 			const { title, author, genre, summary } = payload;
 			const data = await super.query(
 				`INSERT INTO ${this.tableName}
-          (title, author, genre, summary) VALUES ($1, $2, $3, $4) RETURNING *`,
+          (title, author, genre, summary)
+          VALUES ($1, $2, $3, $4) RETURNING id,
+          title, author, genre, created_at AS "createdAt",
+          updated_at AS "updatedAt", summary`,
 				[title, author, genre, summary],
 			);
 			return data.rows[0] ?? null;
@@ -61,9 +64,15 @@ class BookRepository extends BaseRepository<Book> {
       author = $2,
       genre = $3,
       summary = $4,
-      updatedAt = NOW()
+      updated_at = NOW()
       WHERE id = $5
-      RETURNING *
+      RETURNING id,
+      title,
+      author,
+      genre,
+      created_at as "createdAt",
+      updated_at AS "updatedAt",
+      summary
       `,
 			[title, author, genre, summary, id],
 		);
