@@ -7,24 +7,29 @@ import {
 	updateBook,
 } from '@/modules/books/book.controller';
 import { BookSchema, UpdateBookSchema } from '@/modules/books/book.validator';
+import { asyncErrorHandler } from '@/utils/async.error.handler';
 
 const bookRouter: Router = express.Router({ mergeParams: true });
 
-bookRouter.get('/', getAllBooks);
+bookRouter.get('/', asyncErrorHandler(getAllBooks));
 
-bookRouter.post('/', validateRequest(BookSchema.omit({ id: true })), addBook);
+bookRouter.post(
+	'/',
+	validateRequest(BookSchema.omit({ id: true })),
+	asyncErrorHandler(addBook),
+);
 
 bookRouter.patch(
 	'/:id',
 	validateRequest(BookSchema.pick({ id: true }), 'params'),
 	validateRequest(UpdateBookSchema),
-	updateBook,
+	asyncErrorHandler(updateBook),
 );
 
 bookRouter.delete(
 	'/:id',
 	validateRequest(BookSchema.pick({ id: true }), 'params'),
-	deleteBook,
+	asyncErrorHandler(deleteBook),
 );
 
 export default bookRouter;
