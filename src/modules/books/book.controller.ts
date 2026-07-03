@@ -19,7 +19,7 @@ export async function addBook(req: Request, res: Response) {
 	const payload = req.valid?.body as Omit<Book, 'id'>;
 	const result = await service.addBook(payload);
 	return res
-		.status(200)
+		.status(201)
 		.json({ message: BOOK_RESPONSE.CREATE_SUCCESSFUL, data: result });
 }
 
