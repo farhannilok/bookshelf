@@ -28,31 +28,16 @@ class BookRepository extends BaseRepository<Book> {
 	async create(
 		payload: Omit<Book, 'id' | 'createdAt' | 'updatedAt'>,
 	): Promise<Book | null> {
-		try {
-			const { title, author, genre, summary } = payload;
-			const data = await super.query(
-				`INSERT INTO ${this.tableName}
+		const { title, author, genre, summary } = payload;
+		const data = await super.query(
+			`INSERT INTO ${this.tableName}
           (title, author, genre, summary)
           VALUES ($1, $2, $3, $4) RETURNING id,
           title, author, genre, created_at AS "createdAt",
           updated_at AS "updatedAt", summary`,
-				[title, author, genre, summary],
-			);
-			return data.rows[0] ?? null;
-		} catch (err) {
-			if (err instanceof DatabaseError) {
-				throw new DbException(
-					`${this.tableName} table not found`,
-					err.severity,
-					err.code,
-					err.length,
-					err.name,
-					this.tableName,
-					'write',
-				);
-			}
-		}
-		return null;
+			[title, author, genre, summary],
+		);
+		return data.rows[0] ?? null;
 	}
 
 	async update(id: string, payload: UpdateBookInput) {
