@@ -9,11 +9,11 @@ const NodeSchema = z.object({
 });
 
 export const DBSchema = z.object({
-	USER: z.string().nonempty(),
+	USER: z.string().min(1, { error: 'DB user required' }),
 	PORT: z.coerce.number().default(5432),
-	PASSWORD: z.string().nonempty(),
-	NAME: z.string().nonempty(),
-	HOST: z.string().nonempty(),
+	PASSWORD: z.string().min(1, { error: 'DB password required' }),
+	NAME: z.string().min(1, { error: 'DB name required' }),
+	HOST: z.string().min(1, { error: 'DB host required' }),
 });
 
 export const ConfigSchema = z.object({
