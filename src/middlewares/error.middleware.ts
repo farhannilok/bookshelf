@@ -2,21 +2,18 @@ import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { HttpException } from '@/exceptions/http.exception';
 
+import type DbException from '@/exceptions/db.exception';
+
 export function errorMiddleware(
 	err: HttpException | ZodError | Error,
-	_req: Request,
+	req: Request,
 	res: Response,
 	next: NextFunction,
 ) {
 	// for HttpException provided status code ranging from 4xx-5xx
 	// for ZodError 400 Bad Request
 	// Default 500
-	const statusCode =
-		err instanceof HttpException
-			? err.status
-			: err instanceof ZodError
-				? 400
-				: 500;
+	const statusCode = getStatusCode(err);
 	const message = err.message ?? 'Something Went Wrong';
 
 	// Delegate to express default error handler if error encounterd during sending response to client
@@ -36,10 +33,28 @@ export function errorMiddleware(
 			errors,
 			state: 'error',
 			status: statusCode,
+			scope: 'SERVER',
+			method: req.method,
 		});
 	}
 
-	res
-		.status(statusCode)
-		.json({ message, state: 'error', status: statusCode, errors: [] });
+	res.status(statusCode).json({
+		message,
+		state: 'error',
+		status: statusCode,
+		errors: [],
+		scope: 'SERVER',
+		method: req.method,
+	});
+}
+
+function getStatusCode(err: HttpException | ZodError | Error | DbException) {
+	if (err instanceof HttpException) {
+		return err.status;
+	}
+	if (err instanceof ZodError) {
+		return 400;
+	}
+
+	return 500;
 }
